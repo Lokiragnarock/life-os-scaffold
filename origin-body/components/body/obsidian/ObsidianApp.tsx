@@ -4,6 +4,7 @@ import React from 'react';
 import ObsidianLayout from './ObsidianLayout';
 import HeroSection from './HeroSection';
 import SkillTree from './SkillTree';
+import GymFolders from './GymFolders';
 import LivingManifest from '../manifest/LivingManifest';
 import SkillTreeFolders from '../manifest/SkillTreeFolders';
 
@@ -25,6 +26,14 @@ const ObsidianApp = () => {
                         </h2>
                     </div>
                     <LivingManifest />
+                </div>
+
+                {/* GYM FOLDERS - SETS, REPS, TEMPO */}
+                <div className="pb-12">
+                    <h2 className="mb-6 text-sm font-bold tracking-[0.1em] uppercase text-gray-500 font-mono">
+                        [ GYM FOLDERS ]
+                    </h2>
+                    <GymFolders />
                 </div>
 
                 {/* SKILL TREE FOLDERS - SEPARATE SECTION */}

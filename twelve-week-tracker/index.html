@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Twelve-Week Tracker</title>
+<style>
+  :root {
+    --bg: #faf9f6;
+    --surface: #ffffff;
+    --surface-2: #f3f1eb;
+    --text: #1a1a1a;
+    --text-muted: #666260;
+    --text-faint: #908b85;
+    --border: rgba(0, 0, 0, 0.1);
+    --border-strong: rgba(0, 0, 0, 0.2);
+    --accent: #534ab7;
+    --accent-bg: #eeedfe;
+    --warning-bg: #faeeda;
+    --warning-text: #854f0b;
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1b18;
+      --surface: #26241f;
+      --surface-2: #2e2c26;
+      --text: #f0ede5;
+      --text-muted: #a8a39a;
+      --text-faint: #807b72;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 255, 255, 0.2);
+      --accent: #afa9ec;
+      --accent-bg: #2a2548;
+      --warning-bg: #3a2a10;
+      --warning-text: #fac775;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 24px 16px;
+    line-height: 1.6;
+    font-size: 15px;
+  }
+
+  .container {
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    font-size: 24px;
+    font-weight: 500;
+    margin: 0 0 4px;
+  }
+
+  h2 {
+    font-size: 18px;
+    font-weight: 500;
+    margin: 0 0 8px;
+  }
+
+  h3 {
+    font-size: 15px;
+    font-weight: 500;
+    margin: 1.25rem 0 8px;
+  }
+
+  .muted {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .faint {
+    font-size: 12px;
+    color: var(--text-faint);
+  }
+
+  .card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 14px;
+  }
+
+  .header-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  button {
+    font-family: inherit;
+    font-size: 13px;
+    padding: 7px 12px;
+    border: 0.5px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  button:hover {
+    background: var(--surface-2);
+  }
+
+  button:active {
+    transform: scale(0.98);
+  }
+
+  button.primary {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+
+  button.primary:hover {
+    opacity: 0.9;
+    background: var(--accent);
+  }
+
+  .week-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 12px 0;
+  }
+
+  .week-tab {
+    font-size: 12px;
+    padding: 6px 11px;
+    min-width: 38px;
+    text-align: center;
+  }
+
+  .week-tab.active {
+    background: var(--surface-2);
+    border-color: var(--border-strong);
+    font-weight: 500;
+  }
+
+  .phase-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+  }
+
+  .anchor-row {
+    background: var(--surface-2);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .anchor-row input[type="checkbox"] {
+    margin-top: 3px;
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .anchor-row label {
+    font-size: 14px;
+    line-height: 1.5;
+    cursor: pointer;
+    flex: 1;
+  }
+
+  textarea, input[type="number"] {
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 8px 10px;
+    width: 100%;
+  }
+
+  textarea {
+    min-height: 60px;
+    resize: vertical;
+    line-height: 1.5;
+  }
+
+  textarea:focus, input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-bg);
+  }
+
+  .field-block {
+    margin-bottom: 14px;
+  }
+
+  .small-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .session-row {
+    display: grid;
+    grid-template-columns: 60px 1fr 80px;
+    gap: 10px;
+    align-items: start;
+    padding: 10px 0;
+    border-top: 0.5px solid var(--border);
+  }
+
+  .session-row:first-child {
+    border-top: none;
+  }
+
+  .session-day {
+    font-size: 13px;
+    color: var(--text-muted);
+    padding-top: 9px;
+  }
+
+  .session-row textarea {
+    min-height: 36px;
+  }
+
+  .session-row input[type="number"] {
+    width: 70px;
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .stat-card {
+    background: var(--surface-2);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+  }
+
+  .stat-value {
+    font-size: 22px;
+    font-weight: 500;
+  }
+
+  .pivot-warning {
+    background: var(--warning-bg);
+    color: var(--warning-text);
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    margin-bottom: 12px;
+    display: none;
+  }
+
+  .pivot-warning.visible {
+    display: block;
+  }
+
+  .principle {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    padding: 12px 14px;
+    background: var(--surface-2);
+    border-radius: var(--radius-md);
+    margin-bottom: 12px;
+  }
+
+  .save-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .save-status {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-left: 4px;
+  }
+
+  details summary {
+    font-size: 13px;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 6px 0;
+  }
+
+  details summary:hover {
+    color: var(--text);
+  }
+
+  details .rationale {
+    padding: 8px 0;
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+
+  #import-file {
+    display: none;
+  }
+
+  @media (max-width: 600px) {
+    .session-row {
+      grid-template-columns: 50px 1fr 60px;
+      gap: 8px;
+    }
+    .stat-grid {
+      gap: 8px;
+    }
+    .stat-value {
+      font-size: 18px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="card header-card">
+    <div>
+      <h1>Twelve-week tracker</h1>
+      <div class="muted">Open this every session. Fill it in honestly.</div>
+    </div>
+    <div class="header-actions">
+      <button id="export-json-btn" title="Download all data as JSON backup">Backup</button>
+      <button id="import-btn" title="Restore from a JSON backup">Restore</button>
+      <input type="file" id="import-file" accept="application/json">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="phase-label" id="phase-label">Loading…</div>
+    <h2 id="week-title"></h2>
+    <div class="week-tabs" id="week-tabs"></div>
+
+    <h3>Three anchors</h3>
+    <div class="muted" style="margin-bottom: 10px;">If these happen, the week is a win.</div>
+    <div id="anchors-list"></div>
+
+    <details>
+      <summary>What this week is for</summary>
+      <div class="rationale" id="week-rationale"></div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h3>Sessions this week</h3>
+    <div class="muted" style="margin-bottom: 8px;">Log honestly. Zero is allowed. Lying breaks the tracker.</div>
+    <div id="sessions-grid"></div>
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-label">Focused minutes</div>
+        <div class="stat-value" id="stat-minutes">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Sessions logged</div>
+        <div class="stat-value" id="stat-sessions">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Anchors hit</div>
+        <div class="stat-value" id="stat-anchors">0/3</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Surprises &amp; confusions</h3>
+    <div class="muted" style="margin-bottom: 10px;">The most important field. Surprises = your model of the world was wrong. Confusions = what to ask about next.</div>
+    <div class="field-block">
+      <span class="small-label">Things that surprised me this week</span>
+      <textarea id="surprises" placeholder="Anything you read, heard, or figured out that didn't match what you expected. One bullet per surprise. Be specific."></textarea>
+    </div>
+    <div class="field-block">
+      <span class="small-label">Things I didn't understand</span>
+      <textarea id="confusions" placeholder="Terms, frameworks, decisions, or arguments you couldn't follow. Bring these to someone who knows, or to an AI chat."></textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Sunday debrief</h3>
+    <div class="muted" style="margin-bottom: 12px;">30 minutes. The most important session of the week.</div>
+
+    <div class="field-block">
+      <span class="small-label">Did this week's work move me toward the goal, or did it just feel productive?</span>
+      <textarea id="debrief-honest" placeholder="Be honest. The honest answer is sometimes 'it felt productive but it didn't move the needle.' That's a useful answer."></textarea>
+    </div>
+
+    <div class="field-block">
+      <span class="small-label">What am I about to pivot away from, and why?</span>
+      <textarea id="debrief-pivot" placeholder="If you feel the urge to change direction, write it here BEFORE you do it. Naming the pivot is how you catch yourself switching plans to avoid hard work."></textarea>
+    </div>
+
+    <div id="pivot-warning" class="pivot-warning">You've flagged a pivot urge two weeks in a row. Talk it through with someone before you act on it.</div>
+
+    <div class="field-block">
+      <span class="small-label">One sentence: what does next week look like?</span>
+      <textarea id="debrief-next" placeholder="Just one sentence. If you can't write one sentence, you don't have a plan for next week."></textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="principle">The tracker is not a streak machine. It is a memory aid for a person trying to do hard work over twelve weeks. A bad week is data, not failure. A blank week is data too. The only failure is lying to the tracker, because then the data stops being useful.</div>
+    <div class="save-row">
+      <button class="primary" id="save-btn">Save week</button>
+      <button id="copy-btn">Copy week as text</button>
+      <span class="save-status" id="save-status"></span>
+    </div>
+  </div>
+
+  <div class="faint" style="text-align: center; margin: 24px 0 12px;">Data lives in this browser only. Use Backup weekly. v1.0</div>
+
+</div>
+
+<script src="plan.js"></script>
+<script>
+(function() {
+  const STORAGE_KEY = 'twelve_week_tracker_v1';
+
+  const WEEKS = window.TRACKER_PLAN;
+
+  let currentWeek = 1;
+  let allData = {};
+
+  function loadAllData() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) allData = JSON.parse(raw);
+    } catch (e) {
+      allData = {};
+    }
+  }
+
+  function saveAllData() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(allData));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function emptyWeek() {
+    return {
+      anchors: [false, false, false],
+      sessions: Array(7).fill(null).map(() => ({ note: '', min: 0 })),
+      surprises: '',
+      confusions: '',
+      debriefHonest: '',
+      debriefPivot: '',
+      debriefNext: ''
+    };
+  }
+
+  function loadWeek(n) {
+    currentWeek = n;
+    const week = WEEKS[n - 1];
+    const data = allData['week-' + n] || emptyWeek();
+
+    document.getElementById('phase-label').textContent = "Phase: " + week.phase;
+    document.getElementById('week-title').textContent = "Week " + n + " — " + week.title;
+    document.getElementById('week-rationale').textContent = week.rationale;
+
+    document.querySelectorAll('.week-tab').forEach((t, i) => {
+      t.classList.toggle('active', i + 1 === n);
+    });
+
+    const anchorsList = document.getElementById('anchors-list');
+    anchorsList.innerHTML = '';
+    week.anchors.forEach((a, i) => {
+      const div = document.createElement('div');
+      div.className = 'anchor-row';
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.id = 'anchor-' + i;
+      cb.checked = data.anchors[i] || false;
+      const label = document.createElement('label');
+      label.htmlFor = 'anchor-' + i;
+      label.textContent = a;
+      div.appendChild(cb);
+      div.appendChild(label);
+      anchorsList.appendChild(div);
+    });
+
+    const grid = document.getElementById('sessions-grid');
+    grid.innerHTML = '';
+    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    days.forEach((d, i) => {
+      const row = document.createElement('div');
+      row.className = 'session-row';
+
+      const dayLabel = document.createElement('div');
+      dayLabel.className = 'session-day';
+      dayLabel.textContent = d;
+
+      const note = document.createElement('textarea');
+      note.id = 'session-note-' + i;
+      note.placeholder = 'What did you actually do?';
+      note.value = (data.sessions[i] && data.sessions[i].note) || '';
+
+      const min = document.createElement('input');
+      min.type = 'number';
+      min.id = 'session-min-' + i;
+      min.min = 0;
+      min.max = 600;
+      min.step = 5;
+      min.placeholder = 'min';
+      min.value = (data.sessions[i] && data.sessions[i].min) || '';
+
+      row.appendChild(dayLabel);
+      row.appendChild(note);
+      row.appendChild(min);
+      grid.appendChild(row);
+    });
+
+    document.getElementById('surprises').value = data.surprises || '';
+    document.getElementById('confusions').value = data.confusions || '';
+    document.getElementById('debrief-honest').value = data.debriefHonest || '';
+    document.getElementById('debrief-pivot').value = data.debriefPivot || '';
+    document.getElementById('debrief-next').value = data.debriefNext || '';
+
+    updateStats();
+    checkPivotPattern();
+  }
+
+  function collectWeekData() {
+    const anchors = [];
+    for (let i = 0; i < 3; i++) {
+      const cb = document.getElementById('anchor-' + i);
+      anchors.push(cb ? cb.checked : false);
+    }
+    const sessions = [];
+    for (let i = 0; i < 7; i++) {
+      const note = document.getElementById('session-note-' + i);
+      const min = document.getElementById('session-min-' + i);
+      sessions.push({
+        note: note ? note.value : '',
+        min: min ? parseInt(min.value) || 0 : 0
+      });
+    }
+    return {
+      anchors: anchors,
+      sessions: sessions,
+      surprises: document.getElementById('surprises').value,
+      confusions: document.getElementById('confusions').value,
+      debriefHonest: document.getElementById('debrief-honest').value,
+      debriefPivot: document.getElementById('debrief-pivot').value,
+      debriefNext: document.getElementById('debrief-next').value
+    };
+  }
+
+  function updateStats() {
+    const data = collectWeekData();
+    const totalMin = data.sessions.reduce((sum, s) => sum + (s.min || 0), 0);
+    const sessionsLogged = data.sessions.filter(s => s.min > 0).length;
+    const anchorsHit = data.anchors.filter(Boolean).length;
+    document.getElementById('stat-minutes').textContent = Math.round(totalMin);
+    document.getElementById('stat-sessions').textContent = sessionsLogged;
+    document.getElementById('stat-anchors').textContent = anchorsHit + '/3';
+  }
+
+  function checkPivotPattern() {
+    const prev = allData['week-' + (currentWeek - 1)];
+    const cur = collectWeekData();
+    const warning = document.getElementById('pivot-warning');
+    if (prev && prev.debriefPivot && prev.debriefPivot.trim().length > 20 && cur.debriefPivot && cur.debriefPivot.trim().length > 20) {
+      warning.classList.add('visible');
+    } else {
+      warning.classList.remove('visible');
+    }
+  }
+
+  function saveWeek() {
+    const data = collectWeekData();
+    allData['week-' + currentWeek] = data;
+    const ok = saveAllData();
+    const status = document.getElementById('save-status');
+    if (ok) {
+      const ts = new Date();
+      const hh = ts.getHours().toString().padStart(2, '0');
+      const mm = ts.getMinutes().toString().padStart(2, '0');
+      status.textContent = 'Saved at ' + hh + ':' + mm;
+    } else {
+      status.textContent = 'Save failed';
+    }
+    updateStats();
+    checkPivotPattern();
+  }
+
+  function copyWeek() {
+    const data = collectWeekData();
+    const week = WEEKS[currentWeek - 1];
+    let text = 'Week ' + currentWeek + ' — ' + week.title + '\n';
+    text += '='.repeat(40) + '\n\n';
+    text += 'Anchors:\n';
+    week.anchors.forEach((a, i) => {
+      text += (data.anchors[i] ? '[x] ' : '[ ] ') + a + '\n';
+    });
+    text += '\nSessions:\n';
+    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    data.sessions.forEach((s, i) => {
+      if (s.min > 0 || s.note) {
+        text += days[i] + ' (' + s.min + ' min): ' + s.note + '\n';
+      }
+    });
+    text += '\nSurprises:\n' + data.surprises + '\n';
+    text += '\nConfusions:\n' + data.confusions + '\n';
+    text += '\nDebrief — honest:\n' + data.debriefHonest + '\n';
+    text += '\nDebrief — pivot urge:\n' + data.debriefPivot + '\n';
+    text += '\nNext week:\n' + data.debriefNext + '\n';
+    navigator.clipboard.writeText(text).then(() => {
+      document.getElementById('save-status').textContent = 'Copied to clipboard';
+    }).catch(() => {
+      document.getElementById('save-status').textContent = 'Copy failed';
+    });
+  }
+
+  function exportJSON() {
+    saveWeek();
+    const blob = new Blob([JSON.stringify(allData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const date = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = 'twelve-week-tracker-backup-' + date + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    document.getElementById('save-status').textContent = 'Backup downloaded';
+  }
+
+  function importJSON(file) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const imported = JSON.parse(e.target.result);
+        if (typeof imported !== 'object' || imported === null) throw new Error('not an object');
+        if (!confirm('This will replace all current tracker data with the contents of the file. Continue?')) return;
+        allData = imported;
+        saveAllData();
+        loadWeek(currentWeek);
+        document.getElementById('save-status').textContent = 'Restored from backup';
+      } catch (err) {
+        alert('Could not read file: ' + err.message);
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  const tabsEl = document.getElementById('week-tabs');
+  WEEKS.forEach(w => {
+    const btn = document.createElement('button');
+    btn.className = 'week-tab';
+    btn.textContent = w.n;
+    btn.addEventListener('click', function() {
+      saveWeek();
+      loadWeek(w.n);
+    });
+    tabsEl.appendChild(btn);
+  });
+
+  document.getElementById('save-btn').addEventListener('click', saveWeek);
+  document.getElementById('copy-btn').addEventListener('click', copyWeek);
+  document.getElementById('export-json-btn').addEventListener('click', exportJSON);
+  document.getElementById('import-btn').addEventListener('click', function() {
+    document.getElementById('import-file').click();
+  });
+  document.getElementById('import-file').addEventListener('change', function(e) {
+    if (e.target.files && e.target.files[0]) importJSON(e.target.files[0]);
+    e.target.value = '';
+  });
+
+  document.body.addEventListener('input', function(e) {
+    if (e.target.matches('textarea, input[type="number"]')) {
+      updateStats();
+    }
+  });
+  document.body.addEventListener('change', function(e) {
+    if (e.target.matches('input[type="checkbox"]')) {
+      updateStats();
+    }
+  });
+
+  let saveTimer = null;
+  document.body.addEventListener('input', function() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveWeek, 2000);
+  });
+
+  loadAllData();
+  loadWeek(1);
+})();
+</script>
+</body>
+</html>

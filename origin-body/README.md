@@ -28,4 +28,4 @@ npm run build  # static site in out/
 | `lib/trinityEngine.ts` | XP, levels and promotion exams |
 | `lib/dailyStore.ts`, `questStore.ts` | Saved state |
 
-The page shows the cover, skill tree, manifest and exercise folders. The other components are included but not placed on the page.
+The page shows the cover, skill tree, manifest, gym folders and exercise descriptions. The other components are included but not placed on the page.

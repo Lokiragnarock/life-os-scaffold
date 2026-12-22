@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { X, Square, Minus } from 'lucide-react';
 
 interface FolderViewProps {
@@ -158,15 +158,7 @@ const ASCII_DIAGRAMS: Record<string, string> = {
 };
 
 const FolderView: React.FC<FolderViewProps> = ({ category, onClose }) => {
-    // Default to the first file in the category if available
-    const [selectedFile, setSelectedFile] = useState<string>('');
-
-    useEffect(() => {
-        const catData = FOLDER_DATA[category];
-        if (catData && catData.files.length > 0) {
-            setSelectedFile(catData.files[0]);
-        }
-    }, [category]);
+    const [selectedFile, setSelectedFile] = useState<string>(FOLDER_DATA[category]?.files[0] ?? '');
 
     const catData = FOLDER_DATA[category] || FOLDER_DATA['PUSH']; // Fallback
     const currentDetails = catData.details[selectedFile];
