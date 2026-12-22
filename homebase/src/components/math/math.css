@@ -1,0 +1,42 @@
+.m-hover,
+.m-btn {
+  transition:
+    color 100ms ease,
+    border-color 100ms ease,
+    transform 120ms ease-out;
+}
+.m-hover:active,
+.m-btn:active {
+  transform: scale(0.97);
+}
+.m-del {
+  opacity: 0;
+  transition:
+    opacity 100ms ease,
+    color 100ms ease;
+}
+.m-row:focus-within .m-del {
+  opacity: 1;
+}
+@media (hover: none) {
+  .m-del {
+    opacity: 1;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .m-hover:hover {
+    color: var(--ink);
+  }
+  .m-btn:hover {
+    border-color: var(--ink);
+  }
+  .m-row:hover .m-del {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .m-hover:active,
+  .m-btn:active {
+    transform: none;
+  }
+}

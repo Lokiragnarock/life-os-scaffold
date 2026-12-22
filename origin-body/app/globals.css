@@ -1,0 +1,377 @@
+@import "tailwindcss";
+
+:root {
+  /* Origin Palette */
+  --background: #F8F9FA;
+  /* Very light gray/white */
+  --foreground: #1A1A1A;
+  /* Dark Graphite */
+
+  /* Gold Accents */
+  --gold-primary: #D4AF37;
+  --gold-light: #F3E5AB;
+  --gold-dark: #996515;
+
+  /* Semantic Colors */
+  --chamber-mind: #4A90E2;
+  /* Subtle Blue for Mind - kept but muted */
+  --chamber-body: #D0021B;
+  /* Subtle Red for Body - kept but muted */
+  --chamber-wealth: #D4AF37;
+  /* Gold for Wealth */
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-gold: var(--gold-primary);
+  --color-gold-light: var(--gold-light);
+  --color-gold-dark: var(--gold-dark);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+@keyframes pulse-gold {
+
+  0%,
+  100% {
+    opacity: 1;
+    text-shadow: 0 0 20px rgba(212, 175, 55, 0.2);
+    transform: scale(1);
+    filter: brightness(1);
+  }
+
+  50% {
+    opacity: 0.8;
+    text-shadow: 0 0 40px rgba(212, 175, 55, 0.5);
+    transform: scale(0.98);
+    filter: brightness(1.2);
+  }
+}
+
+@keyframes shimmer-ribbon {
+  0% {
+    background-position: 200% center;
+  }
+
+  100% {
+    background-position: -200% center;
+  }
+}
+
+.animate-shimmer-ribbon {
+  animation: shimmer-ribbon 9s linear infinite;
+}
+
+/* Obsidian Theme Utilities */
+.bg-obsidian-grid {
+  background-color: #FAFAFA;
+  background-image: radial-gradient(#D4D4D4 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.noise-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 50;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+@keyframes cursor-blink {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0;
+  }
+}
+
+.animate-cursor-blink {
+  animation: cursor-blink 1s step-end infinite;
+}
+
+.font-obsidian {
+  font-family: 'Space Mono', 'Courier Prime', 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.animate-spin-slow {
+  animation: spin 20s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes counter-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+/* ============================================
+   LIVING MANIFEST - DOT MATRIX REALITY THEME
+   ============================================ */
+
+:root {
+  /* Living Manifest Color Palette */
+  --manifest-canvas: #F7F7F5;
+  --manifest-ink: #0F0F0F;
+  --manifest-draft: #D1D1D1;
+  --manifest-selection-bg: #000000;
+  --manifest-selection-fg: #FFFFFF;
+  --manifest-locked: #BBBBBB;
+}
+
+/* Dot Grid Background */
+.manifest-grid {
+  background-color: var(--manifest-canvas);
+  background-image: radial-gradient(circle, var(--manifest-draft) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Vignette Effect - CRT/Paper Edge Simulation */
+.manifest-vignette {
+  box-shadow: inset 0 0 100px 20px rgba(0, 0, 0, 0.03);
+}
+
+/* === LIVING MANIFEST ANIMATIONS === */
+
+/* Print Entry - Dot Matrix Stutter */
+@keyframes print-entry {
+  0% {
+    transform: translateY(-20px);
+    opacity: 0;
+  }
+
+  20% {
+    transform: translateY(0px);
+    opacity: 1;
+  }
+
+  25% {
+    transform: translateY(0px);
+  }
+
+  30% {
+    transform: translateY(-20px);
+  }
+
+  50% {
+    transform: translateY(0px);
+  }
+
+  55% {
+    transform: translateY(0px);
+  }
+
+  60% {
+    transform: translateY(-20px);
+  }
+
+  80% {
+    transform: translateY(0px);
+  }
+
+  100% {
+    transform: translateY(0px);
+    opacity: 1;
+  }
+}
+
+.animate-print-entry {
+  animation: print-entry 0.8s ease-out forwards;
+}
+
+/* XP Buffer Ripple - Idle Pulse */
+@keyframes xp-ripple {
+
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  50% {
+    transform: scaleY(1.3);
+  }
+}
+
+.animate-xp-ripple {
+  animation: xp-ripple 2s ease-in-out infinite;
+}
+
+/* Claim Shake */
+@keyframes shake-claim {
+
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  20% {
+    transform: translateX(-2px);
+  }
+
+  40% {
+    transform: translateX(2px);
+  }
+
+  60% {
+    transform: translateX(-2px);
+  }
+
+  80% {
+    transform: translateX(2px);
+  }
+}
+
+.animate-shake {
+  animation: shake-claim 0.3s ease-in-out;
+}
+
+/* Arrow Stream */
+@keyframes arrow-stream {
+  0% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateX(100px);
+    opacity: 0;
+  }
+}
+
+.animate-arrow-stream {
+  animation: arrow-stream 0.5s ease-out forwards;
+}
+
+/* Stamp Fade */
+@keyframes stamp-fade {
+  0% {
+    opacity: 0;
+    transform: rotate(-5deg) scale(1.5);
+  }
+
+  50% {
+    opacity: 0.8;
+    transform: rotate(-5deg) scale(1);
+  }
+
+  100% {
+    opacity: 0.4;
+    transform: rotate(-5deg) scale(1);
+  }
+}
+
+.animate-stamp {
+  animation: stamp-fade 0.4s ease-out forwards;
+}
+
+/* Ticket Collapse */
+@keyframes collapse-ticket {
+  0% {
+    transform: scaleY(1);
+    opacity: 1;
+    max-height: 200px;
+  }
+
+  100% {
+    transform: scaleY(0);
+    opacity: 0;
+    max-height: 0;
+    padding: 0;
+    margin: 0;
+  }
+}
+
+.animate-collapse {
+  animation: collapse-ticket 0.5s ease-in-out forwards;
+  transform-origin: top;
+}
+
+/* Glitch Text for Rare Rewards */
+@keyframes glitch-text {
+
+  0%,
+  100% {
+    content: "?????";
+  }
+
+  25% {
+    content: "Ax9#f";
+  }
+
+  50% {
+    content: "00101";
+  }
+
+  75% {
+    content: "ERROR";
+  }
+}
+
+/* Bracket Expand on Hover */
+.bracket-expand {
+  transition: all 0.15s ease-out;
+}
+
+.bracket-expand:hover {
+  letter-spacing: 0.15em;
+}
+
+/* Inverted Selection State */
+.manifest-ticket-hover {
+  transition: background-color 0.05s, color 0.05s;
+}
+
+.manifest-ticket-hover:hover {
+  background-color: var(--manifest-selection-bg);
+  color: var(--manifest-selection-fg);
+}
+
+/* Locked/Encrypted Blur */
+.manifest-locked-blur {
+  filter: blur(1.5px);
+  color: var(--manifest-locked);
+}
+
+/* Perforated Border */
+.manifest-perforation {
+  border-bottom: 1px dashed #999;
+}
+
+/* Typewriter Cursor */
+.manifest-cursor::after {
+  content: "█";
+  animation: cursor-blink 1s step-end infinite;
+  margin-left: 2px;
+}

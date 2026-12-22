@@ -1,0 +1,181 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f7f7f7;
+  --surface: #ffffff;
+  --ink: #111111;
+  --muted: #888888;
+  --faint: #c4c4c4;
+  --line: #e5e5e5;
+  --hover: #efeeeb;
+  --neg: #e03e3e;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-hover: var(--hover);
+  --color-neg: var(--neg);
+  --font-sans: var(--font-hanken);
+  --font-mono: var(--font-jbmono);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 26px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.press {
+  transition: transform 120ms ease-out;
+}
+.press:active {
+  transform: scale(0.97);
+}
+
+.check {
+  position: relative;
+  flex: none;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  background: transparent;
+  transition: transform 120ms ease-out;
+}
+.check::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+.check:active {
+  transform: scale(0.97);
+}
+.check[aria-pressed="true"] {
+  background: var(--ink);
+}
+.check:disabled {
+  opacity: 0.4;
+}
+
+.row {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows 200ms var(--ease-out),
+    opacity 200ms var(--ease-out);
+}
+.row[data-leaving="true"] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.expander {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 180ms var(--ease-out),
+    opacity 180ms var(--ease-out);
+}
+.expander[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.expander[data-instant="true"] {
+  transition: none;
+}
+
+.bar {
+  opacity: 0;
+  transition: opacity 100ms ease;
+}
+.bar[data-on="true"] {
+  opacity: 1;
+}
+
+@keyframes note-in {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.note-in {
+  animation: note-in 150ms var(--ease-out) both;
+}
+
+.fade-in {
+  animation: fade-in 150ms var(--ease-out) both;
+}
+
+.hover-fill {
+  transition: background-color 100ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hover-fill:hover {
+    background-color: var(--hover);
+  }
+  .tab[aria-selected="false"]:hover {
+    color: var(--ink);
+  }
+  .hover-ink:hover {
+    color: var(--ink);
+  }
+  .card:hover {
+    border-color: var(--faint);
+  }
+}
+
+.hover-ink,
+.tab,
+.card {
+  transition:
+    color 100ms ease,
+    border-color 100ms ease,
+    transform 120ms ease-out;
+}
+.card:active {
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row {
+    transition: opacity 200ms var(--ease-out);
+  }
+  .row[data-leaving="true"] {
+    grid-template-rows: 1fr;
+  }
+  .expander {
+    transition: opacity 180ms var(--ease-out);
+  }
+  .note-in {
+    animation: fade-in 150ms var(--ease-out) both;
+  }
+  .press:active,
+  .check:active,
+  .card:active {
+    transform: none;
+  }
+}

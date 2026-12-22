@@ -1,0 +1,35 @@
+{
+  "minutes": 60,
+  "sections": [
+    {
+      "id": "algebra",
+      "name": "Algebra and functions",
+      "target": 5,
+      "questions": []
+    },
+    {
+      "id": "calculus",
+      "name": "Calculus",
+      "target": 5,
+      "questions": []
+    },
+    {
+      "id": "logic",
+      "name": "Logic and proof",
+      "target": 6,
+      "questions": []
+    },
+    {
+      "id": "linalg",
+      "name": "Linear algebra",
+      "target": 5,
+      "questions": []
+    },
+    {
+      "id": "probability",
+      "name": "Probability",
+      "target": 4,
+      "questions": []
+    }
+  ]
+}

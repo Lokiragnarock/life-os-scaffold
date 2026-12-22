@@ -1,0 +1,18 @@
+.j-hover {
+  transition:
+    color 100ms ease,
+    transform 120ms ease-out;
+}
+.j-hover:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) and (pointer: fine) {
+  .j-hover:hover {
+    color: var(--ink);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .j-hover:active {
+    transform: none;
+  }
+}

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Skill Map Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@500;600&family=Mulish:wght@400;500;600;700&display=swap">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0D0720;
+    --glass: rgba(236, 226, 255, .045);
+    --glass-hi: rgba(236, 226, 255, .09);
+    --panel: rgba(22, 12, 46, .82);
+    --edge: rgba(222, 206, 255, .30);
+    --edge-soft: rgba(222, 206, 255, .14);
+    --text: #EFE9FF;
+    --muted: #A99CCB;
+    --dim: #6F6392;
+    --accent: #C3ACFF;
+    --glow: rgba(176, 140, 255, .35);
+    --boss: #FF8FA3;
+    --display: "Cinzel", Georgia, serif;
+    --body: "Mulish", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body { margin: 0; overflow: hidden; color: var(--text); font: 14px/1.4 var(--body); background: var(--bg); overscroll-behavior: none; }
+
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; background: radial-gradient(60% 60% at 50% 50%, rgba(120, 80, 220, .16), transparent 70%), var(--bg); }
+  #stage.panning { cursor: grabbing; }
+
+  .node { cursor: pointer; outline: none; }
+  .node .disc { transition: stroke-width 160ms var(--ease-out), filter 160ms var(--ease-out); }
+  /* Progressive disclosure: the overview labels only the frontier. Everything else appears on focus, hover, selection or zoom. */
+  .ns { transform: scale(var(--f, 1)); }
+  .tg { transition: opacity 220ms ease-out; }
+  .lbl { opacity: 0; transition: opacity 180ms ease-out; pointer-events: none; }
+  .lbl.a { opacity: 1; }
+  .lbl.sub { opacity: 0 !important; }
+  .lockb { opacity: 0; transition: opacity 180ms ease-out; }
+  #stage.focus .tg:not(.on) { opacity: .1; }
+  #stage.focus .tg:not(.on) .lbl { opacity: 0 !important; }
+  #stage.focus .tg.on .lbl:not(.sub), #stage.near .lbl:not(.sub) { opacity: 1; }
+  #stage.near .lockb, #stage.focus .tg.on .lockb { opacity: 1; }
+  .node.picked .lbl, .node.picked .lbl.sub { opacity: 1 !important; }
+  #stage.near .lbl.sub, #stage.focus.near .tg.on .lbl.sub { opacity: 1 !important; }
+  #stage.far .tg:not(.rl) .lbl { opacity: 0 !important; }
+  .node.picked .disc { stroke-width: 3.2; }
+  .node:focus-visible .disc { stroke: #fff; stroke-width: 3.2; }
+  .pulse { transform-box: fill-box; transform-origin: center; animation: pulse 2.4s ease-out infinite; }
+  @keyframes pulse { from { opacity: .7; transform: scale(.85); } to { opacity: 0; transform: scale(1.5); } }
+  .spin { transform-box: fill-box; transform-origin: center; animation: spin 40s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (hover: hover) and (pointer: fine) { .node:hover .lbl:not(.sub) { opacity: 1 !important; } .node:hover .lbl.sub { opacity: 1 !important; } }
+  @media (hover: hover) and (pointer: fine) { .node:hover .disc { stroke-width: 3.2; } }
+
+  .hud {
+    position: absolute; z-index: 5; background: var(--panel); backdrop-filter: blur(14px);
+    border: 1px solid var(--edge-soft); box-shadow: 0 8px 32px rgba(0,0,0,.5), inset 0 0 18px rgba(176,140,255,.08);
+  }
+  .hud button {
+    appearance: none; cursor: pointer; border: 0; background: transparent; color: var(--muted);
+    font: 600 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase;
+    display: inline-flex; align-items: center; gap: 6px; padding: 9px 10px; min-height: 36px;
+    transition: transform 160ms var(--ease-out), color 160ms, background 160ms;
+  }
+  .hud button svg { width: 16px; height: 16px; flex: none; }
+  .hud button:active { transform: scale(.96); }
+  .hud button:focus-visible, .chip-tree:focus-visible, .back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) { .hud button:hover { color: var(--text); background: var(--glass-hi); } }
+  .hud button[aria-pressed="true"] { color: var(--accent); }
+
+  .top { top: 12px; left: 12px; right: 12px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; padding: 4px; }
+  .top .title { font: 600 15px/1 var(--display); letter-spacing: .08em; padding: 0 10px 0 8px; text-shadow: 0 0 12px var(--glow); white-space: nowrap; }
+  .top .sep { width: 1px; height: 18px; background: var(--edge-soft); margin: 0 2px; }
+  .top .grow { flex: 1 1 0; }
+  .tabs { display: flex; gap: 2px; }
+  .tabs a { color: var(--muted); text-decoration: none; font: 600 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 12px 10px; min-height: 36px; transition: color 160ms, background 160ms; }
+  .tabs a[aria-current="page"] { color: var(--accent); background: var(--glass-hi); }
+  @media (hover: hover) and (pointer: fine) { .tabs a:hover { color: var(--text); } }
+  .tabs a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .back { color: var(--muted); text-decoration: none; font: 600 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 12px 10px; }
+  @media (hover: hover) and (pointer: fine) { .back:hover { color: var(--text); } }
+  .chips { position: absolute; z-index: 5; top: 64px; left: 12px; right: 12px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip-tree {
+    appearance: none; cursor: pointer; flex: none; display: inline-flex; align-items: center; gap: 7px;
+    background: var(--panel); backdrop-filter: blur(12px); border: 1px solid var(--edge-soft); color: var(--text);
+    font: 600 12px/1 var(--body); padding: 7px 10px 7px 8px; min-height: 34px; transition: transform 160ms var(--ease-out), border-color 160ms;
+  }
+  .chip-tree svg { width: 16px; height: 16px; }
+  .chip-tree b { font: 700 11px/1 var(--display); color: var(--muted); }
+  .chip-tree:active { transform: scale(.96); }
+  .chip-tree[aria-pressed="true"] { border-color: var(--c); box-shadow: 0 0 14px color-mix(in srgb, var(--c) 40%, transparent); }
+  @media (hover: hover) and (pointer: fine) { .chip-tree:hover { border-color: var(--c); } }
+
+  .telemetry { bottom: 12px; left: 12px; padding: 8px 10px; font: 500 10.5px/1.2 var(--mono); color: var(--muted); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .telemetry b { color: var(--accent); font-weight: 600; }
+  .telemetry .live { display: inline-flex; gap: 6px; align-items: center; letter-spacing: .14em; text-transform: uppercase; font-size: 9px; }
+  .telemetry .live i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+
+  .card { left: 12px; bottom: 56px; width: min(340px, calc(100% - 24px)); padding: 14px 16px 14px; display: grid; gap: 8px; }
+  .card h2 { margin: 0; font: 600 18px/1.15 var(--display); letter-spacing: .05em; text-shadow: 0 0 12px var(--glow); }
+  .card p { margin: 0; font-size: 13px; color: var(--muted); }
+  .card p b { color: var(--text); font-weight: 600; }
+  .card .head { display: flex; gap: 6px; align-items: center; }
+  .tag { font: 600 10px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; padding: 5px 7px; border: 1px solid var(--c, var(--accent)); color: var(--c, var(--accent)); white-space: nowrap; }
+  .tag.muted { border-color: var(--edge); color: var(--muted); }
+  .card .ico { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border: 1.5px solid var(--c); border-radius: 50%; color: var(--c); box-shadow: 0 0 14px color-mix(in srgb, var(--c) 45%, transparent); background: #0C0818; }
+  .card .ico svg { width: 18px; height: 18px; }
+  .card .x { margin-left: auto; padding: 6px 8px; min-height: 30px; }
+
+  .side { right: 12px; bottom: 12px; display: grid; gap: 8px; justify-items: end; background: none; border: 0; box-shadow: none; backdrop-filter: none; }
+  .zoom { display: flex; background: var(--panel); border: 1px solid var(--edge-soft); padding: 2px; backdrop-filter: blur(14px); }
+  .zoom button { width: 36px; padding: 0; justify-content: center; }
+  .mini { position: relative; width: 190px; height: 128px; background: var(--panel); border: 1px solid var(--edge-soft); backdrop-filter: blur(14px); box-shadow: 0 12px 40px rgba(0,0,0,.6); touch-action: none; cursor: crosshair; overflow: hidden; }
+  .mini .cap { position: absolute; top: 5px; left: 8px; font: 500 8.5px/1 var(--mono); letter-spacing: .14em; color: var(--muted); text-transform: uppercase; pointer-events: none; }
+  .mini svg { position: absolute; inset: 14px 4px 4px; width: calc(100% - 8px); height: calc(100% - 18px); }
+  @media (max-width: 560px) { .mini { width: 132px; height: 92px; } .telemetry .opt { display: none; } .card { bottom: 56px; } .side { bottom: 56px; } .telemetry { right: 12px; } }
+
+  @media (prefers-reduced-motion: reduce) { .pulse, .spin { animation: none; } .hud button:active, .chip-tree:active { transform: none; } }
+</style>
+</head>
+<body>
+
+<svg id="stage" role="img" aria-label="Skill map. Drag to pan, scroll or pinch to zoom.">
+  <defs>
+    <pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="rgba(223,209,255,.14)"/></pattern>
+    <pattern id="dots5" width="160" height="160" patternUnits="userSpaceOnUse"><path d="M-4 0h8M0 -4v8" stroke="#C3ACFF" stroke-width="1" opacity=".5"/></pattern>
+    <filter id="glow" filterUnits="userSpaceOnUse" x="-4000" y="-4000" width="8000" height="8000"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect id="grid" width="100%" height="100%" fill="url(#dots)"/>
+  <rect id="grid5" width="100%" height="100%" fill="url(#dots5)"/>
+  <g id="world">
+    <g id="rings"></g>
+    <g id="edges"></g>
+    <g id="nodes"></g>
+  </g>
+</svg>
+
+<div class="hud top">
+  <nav class="tabs" aria-label="Pages"><a href="./">Quests</a><a href="stats.html">Stats</a><a href="wheel.html">Wheel</a><a href="lab.html" aria-current="page">Map</a></nav>
+  <span class="title">Skill Map</span>
+  <span class="sep"></span>
+  <button id="bFit" type="button" title="Fit everything"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Fit</span></button>
+  <button id="bHub" type="button" title="Back to the hub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>Hub</span></button>
+  <span class="grow"></span>
+  <button id="bMini" type="button" aria-pressed="true" title="Toggle minimap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Map</span></button>
+</div>
+
+<div class="chips" id="chips" aria-label="Jump to a tree"></div>
+
+<div class="hud card" id="card" hidden aria-live="polite"></div>
+
+<div class="hud telemetry"><span class="live"><i></i>Skill map</span><span>X <b id="hX">0</b> Y <b id="hY">0</b></span><span class="opt">ZOOM <b id="hZ">100%</b></span></div>
+
+<div class="hud side">
+  <div class="mini" id="mini"><span class="cap">Radar</span><svg id="miniSvg" preserveAspectRatio="xMidYMid meet"><g id="miniEdges"></g><g id="miniNodes"></g><rect id="frustum" fill="rgba(195,172,255,.08)" stroke="#C3ACFF" stroke-dasharray="10 6" vector-effect="non-scaling-stroke" stroke-width="1.5" rx="6"/></svg></div>
+  <div class="zoom"><button id="zIn" type="button" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button id="zOut" type="button" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg></button></div>
+</div>
+
+<script type="module" src="/src/pages/lab.ts"></script>
+</body>
+</html>

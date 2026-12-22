@@ -1,0 +1,58 @@
+{
+  "project": "mathematics",
+  "phases": [
+    {
+      "idx": 1,
+      "name": "Proofs",
+      "books": [
+        { "title": "Book of Proof (Hammack, 3rd ed)", "url": "https://richardhammack.github.io/BookOfProof/" }
+      ],
+      "usedFor": null
+    },
+    {
+      "idx": 2,
+      "name": "Linear algebra",
+      "books": [
+        { "title": "MIT OCW 18.06 Linear Algebra", "url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/" },
+        { "title": "Linear Algebra Done Right (Axler, 4th ed)", "url": "https://linear.axler.net/" }
+      ],
+      "usedFor": null
+    },
+    {
+      "idx": 3,
+      "name": "Real analysis",
+      "books": [
+        { "title": "MIT OCW 18.100A Real Analysis", "url": "https://ocw.mit.edu/courses/18-100a-real-analysis-fall-2020/" }
+      ],
+      "usedFor": null
+    },
+    {
+      "idx": 4,
+      "name": "Abstract algebra",
+      "books": [
+        { "title": "MIT OCW 18.701 Algebra I", "url": "https://ocw.mit.edu/courses/18-701-algebra-i-fall-2010/" }
+      ],
+      "usedFor": null
+    }
+  ],
+  "branches": [
+    {
+      "id": "probability",
+      "name": "Probability and statistics",
+      "after": 1,
+      "books": [
+        { "title": "MIT OCW 18.05 Probability and Statistics", "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/" }
+      ],
+      "usedFor": null
+    },
+    {
+      "id": "graphs",
+      "name": "Graph theory",
+      "after": 1,
+      "books": [
+        { "title": "MIT OCW 6.042J Mathematics for Computer Science", "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/" }
+      ],
+      "usedFor": null
+    }
+  ]
+}

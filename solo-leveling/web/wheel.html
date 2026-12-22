@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Skill Wheel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Mulish:wght@400;500;600;700&display=swap">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #130B26;
+    --bg-3: #3A1E72;
+    --glass: rgba(236, 226, 255, .045);
+    --glass-hi: rgba(236, 226, 255, .09);
+    --edge: rgba(222, 206, 255, .30);
+    --edge-soft: rgba(222, 206, 255, .14);
+    --text: #EFE9FF;
+    --muted: #A99CCB;
+    --dim: #6F6392;
+    --accent: #C3ACFF;
+    --glow: rgba(176, 140, 255, .35);
+    --boss: #FF8FA3;
+    --display: "Cinzel", "Trajan Pro", Georgia, serif;
+    --body: "Mulish", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0; color: var(--text); font: 15px/1.45 var(--body);
+    background:
+      radial-gradient(70% 45% at 15% 8%, var(--bg-3) 0, transparent 70%),
+      radial-gradient(60% 40% at 95% 45%, #2E1760 0, transparent 70%),
+      radial-gradient(80% 50% at 30% 100%, #2A145A 0, transparent 70%),
+      var(--bg);
+    background-attachment: fixed;
+    padding-inline: 16px; padding-block: 20px 100px;
+  }
+  .app { max-width: 1400px; margin-inline: auto; display: grid; gap: 20px; }
+  h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: .06em; text-wrap: balance; }
+  h1 { font-size: clamp(24px, 4.5vw, 34px); text-shadow: 0 0 18px var(--glow); }
+  h2 { font-size: 20px; text-shadow: 0 0 14px var(--glow); }
+  .num { font-variant-numeric: tabular-nums; }
+  .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 20px; }
+  .sysline { margin: 0; font-size: 13px; color: var(--muted); }
+  .sysline b { color: var(--text); font-weight: 600; }
+  .sysline .boss { color: var(--boss); white-space: nowrap; }
+
+  .stage-box {
+    position: relative; height: clamp(520px, 82vh, 900px);
+    border: 1px solid var(--edge-soft);
+    background: radial-gradient(60% 60% at 50% 50%, rgba(120, 80, 220, .14), transparent 70%), rgba(10, 5, 22, .35);
+    overflow: hidden;
+  }
+  #stage { width: 100%; height: 100%; display: block; user-select: none; -webkit-user-select: none; }
+  #stage.focused { cursor: grab; }
+  #stage.focused:active { cursor: grabbing; }
+  .back {
+    position: absolute; top: 12px; left: 12px; z-index: 2;
+    appearance: none; cursor: pointer; border: 1px solid var(--edge); background: rgba(28, 16, 56, .85); color: var(--text);
+    font: 600 12px/1 var(--body); letter-spacing: .1em; text-transform: uppercase; padding: 10px 12px;
+  }
+  .zoom { position: absolute; right: 12px; bottom: 12px; z-index: 2; display: grid; gap: 6px; }
+  .zoom button {
+    appearance: none; cursor: pointer; width: 40px; height: 40px; border: 1px solid var(--edge); background: rgba(28, 16, 56, .85);
+    color: var(--text); font: 600 20px/1 var(--body); transition: transform 160ms var(--ease-out);
+  }
+  .zoom button:active { transform: scale(.94); }
+  .zoom button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .back:focus-visible, .row:focus-visible, .spoke:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .spoke { cursor: pointer; transition: opacity 300ms ease; outline: none; }
+  .spoke.dim { opacity: .16; }
+  .spoke.sel .knob { stroke-width: 2.5; }
+  #tree { opacity: 0; transition: opacity 250ms ease-out; pointer-events: none; }
+  #tree.show { opacity: 1; pointer-events: auto; }
+  .node { cursor: pointer; }
+  .node.picked .shape { stroke: #fff; stroke-width: 2.5; }
+
+  .panel {
+    position: relative; border: 1px solid var(--edge);
+    background: linear-gradient(180deg, var(--glass-hi), var(--glass));
+    box-shadow: inset 0 0 22px rgba(176,140,255,.10);
+    padding: 16px 18px;
+  }
+  .panel::after { content: ""; position: absolute; inset: 3px; border: 1px dashed var(--edge-soft); pointer-events: none; }
+
+  .list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 10px; }
+  .row {
+    appearance: none; font: inherit; color: inherit; text-align: left; cursor: pointer; width: 100%;
+    display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 6px 12px; align-items: center;
+  }
+  .row, .back { transition: transform 160ms var(--ease-out); }
+  .row:active, .back:active { transform: scale(.97); }
+  @media (hover: hover) and (pointer: fine) {
+    .row:hover { border-color: rgba(222,206,255,.5); }
+    .spoke:hover .knob { fill: #4A2C8F; }
+    .node:hover .shape { stroke: #fff; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .row:active, .back:active { transform: none; }
+  }
+  .rank {
+    grid-row: span 2; width: 38px; height: 38px; display: grid; place-items: center;
+    font: 700 18px/1 var(--display); color: var(--text); border: 1px solid var(--accent);
+    background: rgba(90, 55, 170, .35); box-shadow: 0 0 12px var(--glow);
+  }
+  .row-top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+  .row-top strong { font-weight: 700; font-size: 15.5px; }
+  .row-top span { font-size: 12.5px; color: var(--muted); }
+  .bar { height: 7px; background: rgba(10,5,22,.5); border: 1px solid var(--edge-soft); position: relative; overflow: hidden; }
+  .bar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #7B55E8, #E6DBFF); box-shadow: 0 0 8px var(--glow); }
+  .bar.nodata { background: repeating-linear-gradient(135deg, rgba(10,5,22,.5) 0 6px, rgba(90,60,160,.25) 6px 12px); }
+  .bar .mark { position: absolute; top: -1px; bottom: -1px; width: 2px; background: var(--boss); }
+
+  .detail { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 14px; }
+  @media (max-width: 760px) { .detail { grid-template-columns: 1fr; } }
+  .detail .panel { display: grid; gap: 12px; align-content: start; }
+  .d-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .chip { font: 600 11px/1 var(--body); letter-spacing: .12em; text-transform: uppercase; padding: 6px 9px; border: 1px solid var(--accent); color: var(--accent); white-space: nowrap; }
+  .chip.boss { border-color: var(--boss); color: var(--boss); }
+  .chip.muted { border-color: var(--edge); color: var(--muted); }
+  .chip.broken { border-color: #E6DBFF; color: #E6DBFF; text-decoration: line-through; text-decoration-style: wavy; text-decoration-thickness: 1px; }
+  .kv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; font-size: 13px; }
+  .kv span { display: block; color: var(--muted); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+  .kv b { font-weight: 600; }
+  @media (max-width: 460px) { .kv { grid-template-columns: 1fr; } }
+  .growth { margin: 0; font-size: 14px; }
+  .growth em { font-style: normal; color: var(--accent); font-weight: 700; }
+  .node-card p { margin: 0; font-size: 14px; }
+  .node-card .links { font-size: 13px; color: var(--muted); }
+  .node-card .links b { color: var(--text); font-weight: 600; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 12.5px; color: var(--muted); }
+  .legend span { display: inline-flex; gap: 7px; align-items: center; }
+  .legend svg { width: 16px; height: 16px; }
+  nav.bar { height: auto; overflow: visible; position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 5; display: flex; gap: 6px; padding: 6px; border: 1px solid var(--edge); background: rgba(28, 16, 56, .82); backdrop-filter: blur(8px); box-shadow: 0 8px 30px rgba(0,0,0,.4), inset 0 0 14px rgba(176,140,255,.1); }
+  nav.bar a { display: grid; place-items: center; width: 46px; height: 40px; color: var(--muted); text-decoration: none; transition: transform 160ms var(--ease-out); }
+  nav.bar a[aria-current="page"] { background: var(--glass-hi); color: var(--accent); }
+  nav.bar a:active { transform: scale(.97); }
+  nav.bar a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  nav.bar svg { width: 20px; height: 20px; }
+  @media (hover: hover) and (pointer: fine) { nav.bar a:hover { color: var(--text); } }
+  footer { color: var(--dim); font-size: 12.5px; }
+</style>
+</head>
+<body>
+
+
+<main class="app">
+  <header class="top">
+    <h1>Skill Wheel</h1>
+    <p class="sysline" id="sysline"></p>
+  </header>
+
+  <div class="stage-box" id="box">
+    <button class="back" id="back" type="button" hidden>&larr; All trees</button>
+    <div class="zoom" id="zoom" hidden>
+      <button id="zin" type="button" aria-label="Zoom in">+</button>
+      <button id="zout" type="button" aria-label="Zoom out">&minus;</button>
+    </div>
+    <svg id="stage" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Skill wheel">
+      <defs>
+        <linearGradient id="fillGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="160" y2="0">
+          <stop offset="0" stop-color="#7B55E8"/><stop offset="1" stop-color="#E6DBFF"/>
+        </linearGradient>
+        <filter id="glow" filterUnits="userSpaceOnUse" x="-4000" y="-4000" width="8000" height="8000"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <g id="rim"></g>
+      <g id="spokes"></g>
+      <g id="tree"></g>
+    </svg>
+  </div>
+
+  <section id="overview" class="list" aria-label="All trees"></section>
+
+  <section id="detail" class="detail" hidden aria-live="polite">
+    <div class="panel" id="treeCard"></div>
+    <div class="panel node-card" id="nodeCard"></div>
+  </section>
+
+  <div class="legend" aria-label="Legend">
+    <span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5" fill="#C3ACFF"/></svg>Cleared</span>
+    <span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5" fill="#2A1A55" stroke="#C3ACFF" stroke-width="2"/></svg>In progress</span>
+    <span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5" fill="#1A1233" stroke="#4A3D72" stroke-width="1.5"/></svg>Locked</span>
+    <span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5" fill="#1A1233" stroke="#A99CCB" stroke-width="1.5" stroke-dasharray="2 2"/></svg>Needs data</span>
+    <span><svg viewBox="0 0 16 16"><path d="M8 2l6 6-6 6-6-6z" fill="#1A1233" stroke="#C3ACFF" stroke-width="1.5"/></svg>Rank gate</span>
+    <span><svg viewBox="0 0 16 16"><path d="M8 2l6 6-6 6-6-6z" fill="#3A1426" stroke="#FF8FA3" stroke-width="1.5"/></svg>Boss</span>
+  </div>
+</main>
+
+<nav class="bar" aria-label="Main">
+  <a href="./" aria-label="Quests"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z" fill="currentColor"/></svg></a>
+  <a href="stats.html" aria-label="Stats"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" fill="none"/></svg></a>
+  <a href="wheel.html" aria-current="page" aria-label="Skill wheel"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></a>
+  <a href="lab.html" aria-label="Skill map"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5" fill="currentColor"/><circle cx="5" cy="6" r="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="19" cy="6" r="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="20" r="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6.4 7.2l4 3.4M17.6 7.2l-4 3.4M12 14.5V18" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></a>
+</nav>
+
+<script type="module" src="/src/pages/wheel.ts"></script>
+
+</body>
+</html>
